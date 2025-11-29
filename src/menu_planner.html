@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Hostel Menu Planner</title>
+<style>
+    body { font-family: Arial, sans-serif; background-color: #f5f5f5; padding: 20px; }
+    h1, h2 { text-align: center; color: #333; }
+    .menu-day { background-color: #fff; padding: 15px; margin: 10px 0; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);}
+    .summary { background-color: #d1ffd6; padding: 15px; margin-top: 20px; border-radius: 8px; }
+</style>
+</head>
+<body>
+
+<h1>Optimized 7-Day Hostel Menu</h1>
+<div id="menu"></div>
+<div class="summary" id="summary"></div>
+
+<script>
+// Item structure
+class Item {
+    constructor(name, cost, nutrition) {
+        this.name = name;
+        this.cost = cost;
+        this.nutrition = nutrition;
+        this.score = cost / nutrition;
+        this.used = false;
+    }
+}
+
+// Predefined items
+let breakfast = [
+    new Item("chapati", 15, 5),
+    new Item("poha", 18, 7),
+    new Item("upma", 20, 6),
+    new Item("idli", 22, 8),
+    new Item("dosa", 25, 9),
+    new Item("bread_omelette", 28, 10),
+    new Item("puri", 30, 7)
+];
+
+let lunch = [
+    new Item("lemon_rice", 18, 5),
+    new Item("curd_rice", 20, 6),
+    new Item("sambar_rice", 22, 7),
+    new Item("rice_dal", 25, 9),
+    new Item("pulav", 26, 8),
+    new Item("veg_friedrice", 28, 7),
+    new Item("chapati_curry", 30, 8)
+];
+
+let dinner = [
+    new Item("upma", 18, 5),
+    new Item("roti_sabji", 22, 7),
+    new Item("fried_rice", 27, 7),
+    new Item("eggrice", 25, 8),
+    new Item("khichdi", 28, 8),
+    new Item("paneer_rice", 32, 10),
+    new Item("veg_biryani", 35, 9)
+];
+
+// Greedy selection
+function chooseGreedy(arr) {
+    let bestIndex = -1;
+    let bestScore = 999999;
+    arr.forEach((item, index) => {
+        if (!item.used && item.score < bestScore) {
+            bestScore = item.score;
+            bestIndex = index;
+        }
+    });
+    return bestIndex;
+}
+
+// Generate menu
+let menuDiv = document.getElementById("menu");
+let totalCost = 0;
+let totalNutrition = 0;
+
+for (let day = 0; day < 7; day++) {
+    let b = chooseGreedy(breakfast);
+    let l = chooseGreedy(lunch);
+    let d = chooseGreedy(dinner);
+
+    breakfast[b].used = true;
+    lunch[l].used = true;
+    dinner[d].used = true;
+
+    totalCost += breakfast[b].cost + lunch[l].cost + dinner[d].cost;
+    totalNutrition += breakfast[b].nutrition + lunch[l].nutrition + dinner[d].nutrition;
+
+    menuDiv.innerHTML += `
+        <div class="menu-day">
+            <h2>Day ${day + 1}</h2>
+            <p><strong>Breakfast:</strong> ${breakfast[b].name} (₹${breakfast[b].cost}, Nut ${breakfast[b].nutrition})</p>
+            <p><strong>Lunch:</strong> ${lunch[l].name} (₹${lunch[l].cost}, Nut ${lunch[l].nutrition})</p>
+            <p><strong>Dinner:</strong> ${dinner[d].name} (₹${dinner[d].cost}, Nut ${dinner[d].nutrition})</p>
+        </div>
+    `;
+}
+
+// Display summary
+document.getElementById("summary").innerHTML = `
+    <h2>Total Weekly Summary</h2>
+    <p><strong>Total Cost:</strong> ₹${totalCost.toFixed(2)}</p>
+    <p><strong>Total Nutrition:</strong> ${totalNutrition.toFixed(2)}</p>
+`;
+</script>
+
+</body>
+</html>
